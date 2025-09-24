@@ -1,109 +1,69 @@
-import React, {useState, useEffect} from 'react';
-import { SafeAreaView, StyleSheet } from 'react-native';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, SafeAreaView,  } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { SafeAreaView, StyleSheet, Text, View, TextInput, TouchableOpacity } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-export default function App(){
+
+export default function App() {
     const [view, setView] = useState('lista');
     const [recipes, setRecipes] = useState([]);
     const [title, setTitle] = useState("");
     const [ingredients, setIngredientes] = useState("");
 
- return (
-    <SafeAreaView>
-
-    </SafeAreaView>
-);}
-
     useEffect(() => {
-    const loadRecipes = async() => {
-        try{
-            const storedRecipes = await AsyncStorage.getItem('@recipes');
-            if (storedRecipes !== null){
-                setRecipes(JSON.parse(storedRecipes));
+        const loadRecipes = async () => {
+            try {
+                const storedRecipes = await AsyncStorage.getItem('@recipes');
+                if (storedRecipes !== null) {
+                    setRecipes(JSON.parse(storedRecipes));
+                }
+            } catch (e) {
+                console.error("Falha ao carregar receitas", e);
             }
-        } catch(e){
-            console.error("Falha ao carregar receitas", e);
-        }
-    };
-    loadRecipes();
-}, []);
+        };
+        loadRecipes();
+    }, []);
 
     const handleAddRecipe = () => {
-        if (!title){
+        if (!title) {
             return;
         }
         const newRecipe = {
-            id: Date.now().toString(), 
-            title: title,   ingredients: ingredients, 
+            id: Date.now().toString(),
+            title: title,
+            ingredients: ingredients,
         };
-        setRecipes(currentRecipes => [...currentRecipes, newRecipe]);
+        setRecipes([...recipes, newRecipe]);
         setTitle('');
-        setIngredients('');
-        setView('lista');
-       };
-       const handleDeleteRecipe = (id) => {
-        setRecipes(currentRecipes => currentRecipes.filter(recipe => recipe.id !== id));
-       };
-       return (
+        setIngredientes('');
+    };
+
+    return (
         <SafeAreaView style={styles.container}>
-          <ScrollView contentContainerStyle={styles.scrollContainer}>
-          <Text style={styles.header}>Meu Livro de Receitas</Text>
-        {view === 'lista' ? (
-        <View> <TouchableOpacity style={styles.addButton} onPress={() => setView('formulario')}>
-        <Text style={styles.buttonText}>Adicionar Nova Receita</Text>
-      </TouchableOpacity>
-
-      {recipes.length === 0 ? (
-              <Text style={styles.emptyText}>Nenhuma receita cadastrada.</Text>
-            ) : (
-              recipes.map((item) => (
-                <View key={item.id} style={styles.recipeItem}>
- <View style={styles.recipeTextContainer}>
-                    <Text style={styles.recipeTitle}>{item.title}</Text>
-                    <Text style={styles.recipeIngredients}>{item.ingredients}</Text>
-                  </View>
-
-
-                  <TouchableOpacity
-                    style={styles.deleteButton}
-                    onPress={() => handleDeleteRecipe(item.id)}>
-                    <Text style={styles.buttonText}>Excluir</Text>
-                  </TouchableOpacity>
-
-                </View>
-              ))
-            )}
-          </View>
-        ) : (     <View style={styles.formContainer}>
-              <Text style={styles.formHeader}>Adicionar Receita</Text>
-
-              <TextInput
-              style={styles.input}
-              placeholder="Título da Receita"
-              value={title}
-              onChangeText={setTitle}
+            <Text style={styles.header}>Minhas Receitas</Text>
+            <TextInput
+                style={styles.input}
+                placeholder="Título da Receita"
+                value={title}
+                onChangeText={setTitle}
             />
-   <TextInput
-              style={[styles.input, styles.textArea]} 
-              placeholder="Ingredientes"  // Mostra o texto Ingredientes na tela
-              value={ingredients} // é o valor do input
-              onChangeText={setIngredients}  // Pega o que o usuário digitou no input e coloca dentro da variável ingrediente mudando seu estado.
-              multiline={true}  // Multiline é para que seja possível pular linhas dentro do input
-              />
-  
-              <View style={styles.formActions}>
-              <TouchableOpacity style={[styles.formButton, styles.cancelButton]} onPress={() => setView('lista')}>
-                <Text style={styles.buttonText}>Cancelar</Text>
-              </TouchableOpacity>
-              <TouchableOpacity style={[styles.formButton, styles.saveButton]} onPress={handleAddRecipe}>
-                <Text style={styles.buttonText}>Salvar</Text>
-              </TouchableOpacity>
+            <TextInput
+                style={styles.input}
+                placeholder="Ingredientes"
+                value={ingredients}
+                onChangeText={setIngredientes}
+            />
+            <TouchableOpacity style={styles.button} onPress={handleAddRecipe}>
+                <Text style={styles.buttonText}>Adicionar Receita</Text>
+            </TouchableOpacity>
+            <View>
+                {recipes.map((recipe) => (
+                    <Text key={recipe.id} style={styles.recipe}>
+                        {recipe.title}
+                    </Text>
+                ))}
             </View>
-          </View>
-        )}
-      </ScrollView>
-    </SafeAreaView>
-  );
+        </SafeAreaView>
+    );
+}
   const styles = StyleSheet.create({
     container: {
       flex: 1,
@@ -119,7 +79,6 @@ export default function App(){
       marginVertical: 20,
       color: '#e67e22',
     },
-    // Formulário
     formContainer: {
       backgroundColor: '#fff',
       padding: 20,
@@ -159,7 +118,6 @@ export default function App(){
     saveButton: {
       backgroundColor: '#27ae60',
     },
-    // Lista
     addButton: {
       backgroundColor: '#007bff',
       padding: 15,
